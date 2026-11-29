@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استودیو بازی‌سازی MazandDL | گوی‌چین</title>
+  <meta name="description" content="استودیو بازی‌سازی مستقل MazandDL — سازنده بازی فکری گوی‌چین (مرتب‌سازی رنگ‌ها) برای اندروید." />
+  <meta name="theme-color" content="#0B0E17" />
+
+  <!-- Google Font: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       Design Tokens & Base Reset
+       ========================================= */
+    :root {
+      --bg-main: #0B0E17;
+      --bg-surface: rgba(20, 26, 43, 0.68);
+      --bg-surface-hover: rgba(28, 36, 58, 0.82);
+      --border-glass: rgba(255, 255, 255, 0.09);
+      --border-glass-strong: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      /* Neon Color-Sort Accents */
+      --accent-cyan: #22D3EE;
+      --accent-purple: #A855F7;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --bazaar-green: #00A651;
+      --bazaar-green-hover: #00BD5C;
+
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+
+      --shadow-glass: 0 18px 50px rgba(0, 0, 0, 0.45);
+      --transition-smooth: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.8;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Neon Background Orbs */
+    .bg-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-ambient::before,
+    .bg-ambient::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.22;
+    }
+
+    .bg-ambient::before {
+      width: 480px;
+      height: 480px;
+      top: -140px;
+      right: -120px;
+      background: radial-gradient(circle, var(--accent-purple), var(--accent-cyan));
+    }
+
+    .bg-ambient::after {
+      width: 420px;
+      height: 420px;
+      bottom: -120px;
+      left: -100px;
+      background: radial-gradient(circle, var(--accent-emerald), var(--accent-amber));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* =========================================
+       Sticky Glassmorphic Navbar
+       ========================================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 14, 23, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+      direction: ltr;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.28));
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-name span {
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: color var(--transition-smooth), background var(--transition-smooth);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+      outline: none;
+    }
+
+    /* =========================================
+       Hero Section
+       ========================================= */
+    .hero {
+      padding: 64px 0 84px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4.2vw, 3.25rem);
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-title .gradient-text {
+      background: linear-gradient(120deg, var(--accent-cyan), var(--accent-purple), var(--accent-amber));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.08rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin-bottom: 32px;
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      font-weight: 700;
+      transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), background var(--transition-smooth), border-color var(--transition-smooth);
+      min-height: 50px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-bazaar {
+      background: linear-gradient(135deg, var(--bazaar-green), #059669);
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 166, 81, 0.35);
+    }
+
+    .btn-bazaar:hover {
+      background: linear-gradient(135deg, var(--bazaar-green-hover), #10B981);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(0, 189, 92, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================
+       Interactive Test Tubes Visual (Pure CSS + Mini JS)
+       ========================================= */
+    .tubes-stage {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px 26px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .tubes-stage::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.35), rgba(168, 85, 247, 0.25), rgba(16, 185, 129, 0.2));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .tubes-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 26px;
+      padding-top: 28px;
+      direction: ltr;
+    }
+
+    .tube-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform var(--transition-smooth);
+    }
+
+    .tube-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .tube-rim {
+      width: 74px;
+      height: 10px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      margin-bottom: -2px;
+      z-index: 2;
+    }
+
+    .tube {
+      width: 64px;
+      height: 204px;
+      border-radius: 0 0 32px 32px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-top: none;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+      box-shadow: inset 6px 0 14px rgba(255, 255, 255, 0.07), 0 14px 30px rgba(0, 0, 0, 0.45);
+      padding: 8px 6px 10px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+      transition: border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+
+    .tube::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 7px;
+      width: 6px;
+      height: 155px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.02));
+      pointer-events: none;
+    }
+
+    .tube-wrapper.selected .tube {
+      border-color: rgba(34, 211, 238, 0.75);
+      box-shadow: inset 6px 0 14px rgba(255, 255, 255, 0.1), 0 0 28px rgba(34, 211, 238, 0.35);
+    }
+
+    .ball {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      position: relative;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .ball::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 9px;
+      width: 14px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: rotate(-28deg);
+    }
+
+    .ball-amber {
+      background: radial-gradient(circle at 35% 30%, #FDE68A, #F59E0B 55%, #B45309);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+    }
+
+    .ball-purple {
+      background: radial-gradient(circle at 35% 30%, #E9D5FF, #A855F7 55%, #6B21A8);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.5);
+    }
+
+    .ball-emerald {
+      background: radial-gradient(circle at 35% 30%, #A7F3D0, #10B981 55%, #047857);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+    }
+
+    .ball-cyan {
+      background: radial-gradient(circle at 35% 30%, #CFFAFE, #22D3EE 55%, #0E7490);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.5);
+    }
+
+    /* Lift the top ball when its tube is selected */
+    .tube-wrapper.selected .ball:last-child {
+      transform: translateY(-28px) scale(1.06);
+      filter: brightness(1.12);
+    }
+
+    .tubes-hint {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    /* =========================================
+       Section Common Styles
+       ========================================= */
+    section.section-block {
+      padding: 56px 0;
+      scroll-margin-top: 84px;
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+    }
+
+    .section-kicker {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    /* =========================================
+       Games Showcase (#games)
+       ========================================= */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 24px;
+    }
+
+    .glass-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-glass);
+      transition: transform var(--transition-smooth), border-color var(--transition-smooth), background var(--transition-smooth);
+    }
+
+    .glass-card:hover {
+      border-color: var(--border-glass-strong);
+      background: var(--bg-surface-hover);
+    }
+
+    .game-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .game-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .game-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #1E1B4B, #0F172A);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.25);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .game-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .game-meta {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .version-badge {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--accent-emerald);
+      font-size: 0.78rem;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .game-desc {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      margin-bottom: 22px;
+    }
+
+    .pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .feature-pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass);
+      color: #E2E8F0;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .game-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-glass);
+    }
+
+    .package-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      direction: ltr;
+    }
+
+    /* Placeholder Card */
+    .upcoming-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(15, 20, 34, 0.45);
+      min-height: 260px;
+    }
+
+    .upcoming-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      color: var(--accent-purple);
+    }
+
+    .upcoming-card h3 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .upcoming-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      max-width: 280px;
+    }
+
+    /* =========================================
+       Privacy Policy Section (#privacy)
+       ========================================= */
+    .privacy-card {
+      padding: 32px;
+    }
+
+    .privacy-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition-smooth);
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      color: #0B0E17;
+      box-shadow: 0 4px 14px rgba(34, 211, 238, 0.3);
+    }
+
+    .privacy-content {
+      display: none;
+    }
+
+    .privacy-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .privacy-content.ltr-content {
+      direction: ltr;
+      text-align: left;
+    }
+
+    .privacy-list {
+      list-style: none;
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .privacy-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .privacy-item h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .privacy-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .privacy-item p {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .privacy-updated {
+      margin-top: 20px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       Contact & Footer (#contact)
+       ========================================= */
+    .contact-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgba(168, 85, 247, 0.08));
+    }
+
+    .contact-info h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .contact-info p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .contact-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .email-link {
+      direction: ltr;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 14, 23, 0.55);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      transition: border-color var(--transition-smooth), background var(--transition-smooth);
+    }
+
+    .email-link:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    .btn-copy {
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-glass-strong);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition-smooth), transform var(--transition-smooth);
+    }
+
+    .btn-copy:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 28px 0 36px;
+      border-top: 1px solid var(--border-glass);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* =========================================
+       Toast Notification
+       ========================================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #10B981;
+      color: #052E16;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       Responsive Breakpoints
+       ========================================= */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .games-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 42px 0 56px;
+      }
+
+      .tubes-stage {
+        max-width: 460px;
+        width: 100%;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-inner {
+        height: 64px;
+      }
+
+      .brand {
+        font-size: 1.08rem;
+      }
+
+      .nav-links {
+        gap: 2px;
+      }
+
+      .nav-links a {
+        padding: 6px 10px;
+        font-size: 0.84rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .tubes-row {
+        gap: 16px;
+      }
+
+      .tube {
+        width: 56px;
+        height: 184px;
+      }
+
+      .tube-rim {
+        width: 66px;
+      }
+
+      .ball {
+        width: 38px;
+        height: 38px;
+      }
+
+      .glass-card,
+      .privacy-card {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Glow -->
+  <div class="bg-ambient" aria-hidden="true"></div>
+
+  <!-- Sticky Glassmorphic Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="MazandDL Home">
+        <span class="brand-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="3" width="6" height="17" rx="3" stroke="#22D3EE" stroke-width="2" />
+            <rect x="14" y="3" width="6" height="17" rx="3" stroke="#A855F7" stroke-width="2" />
+            <circle cx="7" cy="15" r="2" fill="#F59E0B" />
+            <circle cx="7" cy="10" r="2" fill="#10B981" />
+            <circle cx="17" cy="15" r="2" fill="#22D3EE" />
+          </svg>
+        </span>
+        <span class="brand-name">Mazand<span>DL</span></span>
+      </a>
+
+      <nav aria-label="منوی اصلی">
+        <ul class="nav-links">
+          <li><a href="#games">بازی‌ها</a></li>
+          <li><a href="#privacy">حریم خصوصی</a></li>
+          <li><a href="#contact">تماس با ما</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            <span>استودیو بازی‌سازی مستقل مازند دی‌ال</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="gradient-text">گوی‌چین؛</span> بازی فکری مرتب‌سازی رنگ‌ها
+          </h1>
+
+          <p class="hero-subtitle">
+            ساخته شده در استودیو MazandDL — مراحل بی‌نهایت، طراحی چشم‌نواز و آرامش‌بخش برای تقویت تمرکز.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              href="https://cafebazaar.ir/app/ir.mazanddl.goychin"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-bazaar"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>دریافت از کافه‌بازار</span>
+            </a>
+
+            <a href="#privacy" class="btn btn-secondary">
+              <span>مشاهده حریم خصوصی</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Interactive Mini Color-Sort Visual -->
+        <div class="tubes-stage" aria-label="پیش‌نمایش تعاملی بازی گوی‌چین">
+          <div class="tubes-row" id="tubesContainer">
+            <!-- Tube 1 -->
+            <div class="tube-wrapper" data-tube="0" role="button" tabindex="0" aria-label="لوله ۱">
+              <div class="tube-rim"></div>
+              <div class="tube">
+                <div class="ball ball-emerald"></div>
+                <div class="ball ball-amber"></div>
+                <div class="ball ball-cyan"></div>
+              </div>
+            </div>
+
+            <!-- Tube 2 -->
+            <div class="tube-wrapper" data-tube="1" role="button" tabindex="0" aria-label="لوله ۲">
+              <div class="tube-rim"></div>
+              <div class="tube">
+                <div class="ball ball-purple"></div>
+                <div class="ball ball-emerald"></div>
+                <div class="ball ball-purple"></div>
+              </div>
+            </div>
+
+            <!-- Tube 3 -->
+            <div class="tube-wrapper" data-tube="2" role="button" tabindex="0" aria-label="لوله ۳">
+              <div class="tube-rim"></div>
+              <div class="tube">
+                <div class="ball ball-amber"></div>
+                <div class="ball ball-cyan"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="tubes-hint" id="tubesHint">
+            ✨ روی لوله‌ها کلیک کنید و گوی‌ها را جابه‌جا کنید!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Games Showcase (#games) -->
+    <section id="games" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">محصولات ما</span>
+          <h2 class="section-title">بازی‌های استودیو MazandDL</h2>
+        </div>
+
+        <div class="games-grid">
+          <!-- Featured Game Card: Goychin -->
+          <article class="glass-card">
+            <div class="game-card-top">
+              <div class="game-identity">
+                <div class="game-icon" aria-hidden="true">
+                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <rect x="6" y="4" width="9" height="26" rx="4.5" stroke="#22D3EE" stroke-width="2" fill="rgba(34,211,238,0.08)" />
+                    <rect x="21" y="4" width="9" height="26" rx="4.5" stroke="#A855F7" stroke-width="2" fill="rgba(168,85,247,0.08)" />
+                    <circle cx="10.5" cy="24" r="3" fill="#F59E0B" />
+                    <circle cx="10.5" cy="17" r="3" fill="#10B981" />
+                    <circle cx="25.5" cy="24" r="3" fill="#22D3EE" />
+                    <circle cx="25.5" cy="17" r="3" fill="#A855F7" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="game-title">گوی‌چین (Goychin)</h3>
+                  <div class="game-meta">
+                    <span>سبک معمایی و فکری</span>
+                    <span class="version-badge">v1.0.1</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="game-desc">
+              گوی‌های رنگی را در لوله‌های شیشه‌ای مرتب کنید تا تمام گوی‌های هم‌رنگ در یک لوله جمع شوند.
+              مراحل کاملاً بی‌نهایت و تضمین‌شده قابل‌حل، همراه با صداگذاری دلنشین و تم تیره برای بازی طولانی بدون خستگی چشم.
+            </p>
+
+            <div class="pills-wrap">
+              <span class="feature-pill">مراحل بی‌نهایت</span>
+              <span class="feature-pill">طراحی تیره و مدرن</span>
+              <span class="feature-pill">دوزبانه (فارسی و انگلیسی)</span>
+              <span class="feature-pill">حجم کم (~۱۲ مگابایت)</span>
+              <span class="feature-pill">بدون محدودیت زمانی</span>
+            </div>
+
+            <div class="game-card-footer">
+              <a
+                href="https://cafebazaar.ir/app/ir.mazanddl.goychin"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-bazaar"
+                style="padding: 10px 20px; min-height: 44px; font-size: 0.9rem;"
+              >
+                صفحه بازی در کافه‌بازار
+              </a>
+              <span class="package-id">ir.mazanddl.goychin</span>
+            </div>
+          </article>
+
+          <!-- Upcoming Game Placeholder Card -->
+          <article class="glass-card upcoming-card">
+            <div class="upcoming-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>پروژه بعدی در حال توسعه...</h3>
+            <p>بازی فکری جدید استودیو MazandDL به زودی منتشر می‌شود.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy Policy Section (#privacy) -->
+    <section id="privacy" class="section-block">
+      <div class="container">
+        <div class="glass-card privacy-card">
+          <div class="privacy-top">
+            <div>
+              <span class="section-kicker">شفافیت و امنیت</span>
+              <h2 class="section-title">سیاست حریم خصوصی (Privacy Policy)</h2>
+            </div>
+
+            <!-- Language Switcher for Cafe Bazaar (FA) & Google Play (EN) -->
+            <div class="lang-toggle" role="tablist" aria-label="انتخاب زبان حریم خصوصی">
+              <button
+                type="button"
+                class="lang-btn active"
+                data-lang="fa"
+                role="tab"
+                aria-selected="true"
+              >
+                فارسی
+              </button>
+              <button
+                type="button"
+                class="lang-btn"
+                data-lang="en"
+                role="tab"
+                aria-selected="false"
+              >
+                English
+              </button>
+            </div>
+          </div>
+
+          <!-- Persian Privacy Policy -->
+          <div id="privacy-fa" class="privacy-content active">
+            <p style="color: var(--text-secondary);">
+              استودیو بازی‌سازی <strong>MazandDL</strong> به حریم خصوصی کاربران خود احترام می‌گذارد. این سند نحوه عملکرد بازی <strong>«گوی‌چین»</strong> (<code>ir.mazanddl.goychin</code>) در خصوص داده‌های کاربران را توضیح می‌دهد:
+            </p>
+
+            <ul class="privacy-list">
+              <li class="privacy-item">
+                <h4><span class="privacy-dot"></span>عدم جمع‌آوری اطلاعات شخصی حساس</h4>
+                <p>
+                  استودیو MazandDL هیچ‌گونه اطلاعات شخصی حساس (مانند نام، شماره تلفن، ایمیل، موقعیت مکانی دقیق، مخاطبین یا فایل‌های شخصی) را از کاربران جمع‌آوری، ذخیره یا به اشتراک نمی‌گذارد. بازی نیازی به ثبت‌نام یا ورود به حساب کاربری ندارد.
+                </p>
+              </li>
+
+              <li class="privacy-item">
+                <h4><span class="privacy-dot" style="background: var(--accent-amber);"></span>نمایش تبلیغات (سرویس تپسل)</h4>
+                <p>
+                  برای رایگان ماندن بازی، از سرویس تبلیغاتی <strong>تپسل (Tapsell)</strong> جهت نمایش تبلیغات بنری، میان‌صفحه‌ای و جایزه‌دار استفاده می‌شود. سرویس تپسل ممکن است داده‌های فنی و غیرشخصی (مانند شناسه تبلیغاتی دستگاه و مدل گوشی) را صرفاً برای نمایش تبلیغات مرتبط و اندازه‌گیری عملکرد مطابق با قوانین حریم خصوصی خود پردازش کند.
+                </p>
+              </li>
+
+              <li class="privacy-item">
+                <h4><span class="privacy-dot" style="background: var(--accent-emerald);"></span>پرداخت درون‌برنامه‌ای (پولاکی کافه‌بازار)</h4>
+                <p>
+                  خرید گزینه «حذف همیشگی تبلیغات» به‌صورت کاملاً امن از طریق سیستم پرداخت درون‌برنامه‌ای <strong>کافه‌بازار (Poolakey)</strong> انجام می‌شود. استودیو MazandDL به هیچ‌یک از اطلاعات بانکی یا کارت پرداخت شما دسترسی ندارد و تنها وضعیت تأیید خرید را از کافه‌بازار دریافت می‌کند.
+                </p>
+              </li>
+
+              <li class="privacy-item">
+                <h4><span class="privacy-dot" style="background: var(--accent-purple);"></span>ذخیره‌سازی محلی تنظیمات بازی</h4>
+                <p>
+                  اطلاعات پیشرفت مراحل، زبان انتخابی، تنظیمات صدا و وضعیت حذف تبلیغات به‌صورت محلی روی حافظه دستگاه خود شما ذخیره می‌شود و به هیچ سرور خارجی ارسال نمی‌گردد.
+                </p>
+              </li>
+            </ul>
+
+            <p class="privacy-updated">
+              در صورت داشتن هرگونه پرسش درباره حریم خصوصی، از طریق ایمیل <strong dir="ltr">mazanddl@gmail.com</strong> با ما در ارتباط باشید.
+            </p>
+          </div>
+
+          <!-- English Privacy Policy -->
+          <div id="privacy-en" class="privacy-content ltr-content">
+            <p style="color: var(--text-secondary);">
+              <strong>MazandDL Studio</strong> respects your privacy. This Privacy Policy explains how our Android game <strong>Goychin</strong> (<code>ir.mazanddl.goychin</code>) handles user data:
+            </p>
+
+            <ul class="privacy-list">
+              <li class="privacy-item">
+                <h4><span class="privacy-dot"></span>No Collection of Sensitive Personal Data</h4>
+                <p>
+                  MazandDL Studio does not collect, store, or share any personally identifiable or sensitive information (such as your name, phone number, email address, precise location, contacts, or personal files). No account registration is required to play.
+                </p>
+              </li>
+
+              <li class="privacy-item">
+                <h4><span class="privacy-dot" style="background: var(--accent-amber);"></span>Advertising Services (Tapsell)</h4>
+                <p>
+                  To keep the game free to play, we integrate the <strong>Tapsell</strong> advertising SDK for banner, interstitial, and rewarded ads. Tapsell may process non-personal technical data (such as advertising ID and device model) solely to serve relevant ads and measure ad performance in accordance with its own privacy policy.
+                </p>
+              </li>
+
+              <li class="privacy-item">
+                <h4><span class="privacy-dot" style="background: var(--accent-emerald);"></span>In-App Purchases (Cafe Bazaar / Poolakey)</h4>
+                <p>
+                  The "Remove Ads" non-consumable purchase is securely processed through <strong>Cafe Bazaar's Poolakey</strong> billing system. MazandDL Studio never has access to your banking or payment card details and only receives purchase confirmation status.
+                </p>
+              </li>
+
+              <li class="privacy-item">
+                <h4><span class="privacy-dot" style="background: var(--accent-purple);"></span>Local Storage of Game Preferences</h4>
+                <p>
+                  Your level progress, selected language, sound settings, and ad-free purchase status are stored locally on your device and are not transmitted to external servers.
+                </p>
+              </li>
+            </ul>
+
+            <p class="privacy-updated">
+              If you have any questions about this Privacy Policy, please contact us at <strong>mazanddl@gmail.com</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section (#contact) -->
+    <section id="contact" class="section-block" style="padding-top: 24px;">
+      <div class="container">
+        <div class="glass-card contact-card">
+          <div class="contact-info">
+            <h3>پشتیبانی و ارتباط با ما</h3>
+            <p>پیشنهاد، گزارش مشکل یا سوالی درباره بازی‌های MazandDL دارید؟ خوشحال می‌شویم پیامتان را بخوانیم.</p>
+          </div>
+
+          <div class="contact-actions">
+            <a href="mailto:mazanddl@gmail.com" class="email-link">mazanddl@gmail.com</a>
+            <button type="button" id="copyEmailBtn" class="btn-copy">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>کپی ایمیل</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>© 2026 استودیو بازی‌سازی MazandDL — تمامی حقوق محفوظ است.</p>
+    </div>
+  </footer>
+
+  <!-- Custom Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">ایمیل پشتیبانی کپی شد!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         1. Interactive Mini Color-Sort Tubes
+         ========================================= */
+      const MAX_CAPACITY = 4;
+      let selectedTubeWrapper = null;
+      const tubeWrappers = document.querySelectorAll('.tube-wrapper');
+      const tubesHint = document.getElementById('tubesHint');
+
+      function handleTubeClick(wrapper) {
+        const tube = wrapper.querySelector('.tube');
+        const balls = tube.querySelectorAll('.ball');
+
+        // Deselect if clicking the same tube
+        if (selectedTubeWrapper === wrapper) {
+          wrapper.classList.remove('selected');
+          selectedTubeWrapper = null;
+          return;
+        }
+
+        // Select a source tube if none is selected
+        if (!selectedTubeWrapper) {
+          if (balls.length === 0) return;
+          selectedTubeWrapper = wrapper;
+          wrapper.classList.add('selected');
+          return;
+        }
+
+        // Move top ball from selected tube to target tube if there is space
+        const sourceTube = selectedTubeWrapper.querySelector('.tube');
+        const topBall = sourceTube.lastElementChild;
+
+        if (topBall && balls.length < MAX_CAPACITY) {
+          tube.appendChild(topBall);
+          if (tubesHint) {
+            tubesHint.textContent = '🎯 عالی! نسخه کامل با مراحل بی‌نهایت در کافه‌بازار آماده است.';
+          }
+        }
+
+        selectedTubeWrapper.classList.remove('selected');
+        selectedTubeWrapper = null;
+      }
+
+      tubeWrappers.forEach(function (wrapper) {
+        wrapper.addEventListener('click', function () {
+          handleTubeClick(wrapper);
+        });
+
+        wrapper.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            handleTubeClick(wrapper);
+          }
+        });
+      });
+
+      /* =========================================
+         2. Privacy Policy Language Switcher
+         ========================================= */
+      const langButtons = document.querySelectorAll('.lang-btn');
+      const privacyFa = document.getElementById('privacy-fa');
+      const privacyEn = document.getElementById('privacy-en');
+
+      langButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const lang = btn.getAttribute('data-lang');
+
+          langButtons.forEach(function (b) {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+
+          if (lang === 'en') {
+            privacyFa.classList.remove('active');
+            privacyEn.classList.add('active');
+          } else {
+            privacyEn.classList.remove('active');
+            privacyFa.classList.add('active');
+          }
+        });
+      });
+
+      /* =========================================
+         3. Copy Email with Toast Feedback
+         ========================================= */
+      const copyBtn = document.getElementById('copyEmailBtn');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          const email = 'mazanddl@gmail.com';
+          try {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = email;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            const copied = document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            if (copied) {
+              showToast('ایمیل mazanddl@gmail.com کپی شد!');
+            } else {
+              showToast('لطفاً ایمیل را به‌صورت دستی کپی کنید.');
+            }
+          } catch (err) {
+            showToast('لطفاً ایمیل را به‌صورت دستی کپی کنید.');
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
